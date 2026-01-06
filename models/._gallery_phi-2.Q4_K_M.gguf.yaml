@@ -1,0 +1,25 @@
+description: Imported from huggingface://TheBloke/phi-2-GGUF/phi-2.Q4_K_M.gguf
+icon: ""
+license: ""
+urls: []
+name: phi-2.Q4_K_M.gguf
+config_file: |
+    parameters:
+      model: phi-2.Q4_K_M.gguf
+    name: phi-2.Q4_K_M.gguf
+    backend: llama-cpp
+    template:
+      use_tokenizer_template: true
+    known_usecases:
+    - chat
+    function:
+      grammar:
+        disable: true
+    description: Imported from huggingface://TheBloke/phi-2-GGUF/phi-2.Q4_K_M.gguf
+    options:
+    - use_jinja:true
+files:
+    - filename: phi-2.Q4_K_M.gguf
+      sha256: ""
+      uri: huggingface://TheBloke/phi-2-GGUF/phi-2.Q4_K_M.gguf
+prompt_templates: []

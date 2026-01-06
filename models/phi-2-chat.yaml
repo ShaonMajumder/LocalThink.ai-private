@@ -1,0 +1,33 @@
+backend: llama-cpp
+description: Imported from huggingface://TheBloke/phi-2-GGUF/phi-2.Q4_K_M.gguf
+function:
+    grammar:
+        disable: true
+known_usecases:
+    - chat
+name: phi-2-chat
+options:
+    - use_jinja:true
+parameters:
+    model: phi-2.Q4_K_M.gguf
+    stop:
+        - "\n### Instruction:"
+        - "\n### Response:"
+        - "<|im_end|>"
+        - "<|im_start|>"
+template:
+    chat: |
+        {%- for m in messages -%}
+        {%- if m.role == "system" -%}
+        ### Instruction:
+        {{ m.content }}
+        {%- elif m.role == "user" -%}
+        ### Instruction:
+        {{ m.content }}
+        {%- elif m.role == "assistant" -%}
+        ### Response:
+        {{ m.content }}
+        {%- endif -%}
+        {%- endfor -%}
+
+        ### Response:

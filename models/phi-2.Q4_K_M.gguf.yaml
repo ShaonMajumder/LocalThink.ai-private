@@ -1,0 +1,14 @@
+backend: llama-cpp
+description: Imported from huggingface://TheBloke/phi-2-GGUF/phi-2.Q4_K_M.gguf
+function:
+    grammar:
+        disable: true
+known_usecases:
+    - chat
+name: phi-2.Q4_K_M.gguf
+options:
+    - use_jinja:true
+parameters:
+    model: phi-2.Q4_K_M.gguf
+template:
+    use_tokenizer_template: true
