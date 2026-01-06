@@ -150,6 +150,8 @@ rompt_tokens":38,"completion_tokens":845,"total_tokens":883}}
 
 You should receive a valid assistant response from the model.
 
+---
+
 And logs this this
 
 ```
@@ -805,3 +807,64 @@ Jan 05 00:26:40 INFO  HTTP request method="POST" path="/v1/chat/completions" sta
 Jan 05 00:26:41 INFO  HTTP request method="GET" path="/readyz" status=200
 
 ```
+
+---- Next Plan :
+
+## Make it faster (API + Web UI)
+
+If responses take 1-3 minutes, it is usually a mix of CPU-only inference, large outputs, and cold starts. Phi-2 Q4 on a Ryzen 5 3600 is usable but not "instant." Use these steps to reduce latency.
+
+### Quick wins (no config changes)
+
+- Limit output length with `max_tokens` (biggest win).
+- Stream tokens to the client for faster first-token latency.
+- Keep prompts short and avoid long conversations.
+- Use stop tokens to prevent runaway replies.
+
+Example (fastest perceived response):
+
+```bash
+curl http://localhost:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "phi-2-chat",
+    "stream": true,
+    "max_tokens": 80,
+    "temperature": 0.2,
+    "stop": ["<|im_end|>", "<|im_start|>"],
+    "messages": [
+      { "role": "user", "content": "Explain what LocalThink.ai is in one sentence." }
+    ]
+  }'
+```
+
+In the Web UI, set `Max tokens` to 64-120 and keep `Temperature` low to avoid long answers. This usually prevents the "Request timeout: MCP processing is taking longer than expected" error.
+
+### Model config tuning (llama-cpp)
+
+You can reduce latency by lowering context and tuning threads/batch size in `models/phi-2-chat.yaml`:
+
+```yaml
+parameters:
+  model: phi-2.Q4_K_M.gguf
+  threads: 6
+  n_batch: 128
+  n_ctx: 1024
+```
+
+Notes:
+
+- `threads`: set to physical cores (Ryzen 5 3600 = 6).
+- `n_batch`: 128-256 is usually safe; higher can improve throughput but may increase RAM usage.
+- `n_ctx`: lower context means less compute per request.
+
+Restart the container after changes:
+
+```bash
+docker restart local-ai
+```
+
+### Bigger speedups (if you can)
+
+- Use a smaller quant (Q2/Q3) or a smaller model.
+- Enable GPU offload if you have a compatible GPU (set `gpu_layers` in the model config and run Docker with GPU support).
