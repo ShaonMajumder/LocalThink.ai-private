@@ -1,0 +1,37 @@
+description: Phi-2 Q4_K_M local GGUF (chat)
+icon: ""
+license: ""
+urls: []
+name: phi-2-chat
+config_file: |
+    parameters:
+        model: phi-2.Q4_K_M.gguf
+        top_p: 0.9
+        temperature: 0.2
+        max_tokens: 256
+    name: phi-2-chat
+    f16: true
+    threads: 12
+    backend: cuda12-llama-cpp
+    template:
+        chat: |-
+            {%- for m in messages -%}
+            {%- if m.role == "system" -%}
+            ### Instruction:
+            {{ m.content }}
+            {%- elif m.role == "user" -%}
+            ### Instruction:
+            {{ m.content }}
+            {%- elif m.role == "assistant" -%}
+            ### Response:
+            {{ m.content }}
+            {%- endif -%}
+            {%- endfor -%}
+
+            ### Response:
+    known_usecases:
+        - FLAG_CHAT
+    gpu_layers: 32
+    description: Phi-2 Q4_K_M local GGUF (chat)
+files: []
+prompt_templates: []

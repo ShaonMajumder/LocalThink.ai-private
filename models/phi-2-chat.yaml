@@ -1,22 +1,17 @@
-backend: llama-cpp
-description: Imported from huggingface://TheBloke/phi-2-GGUF/phi-2.Q4_K_M.gguf
-function:
-    grammar:
-        disable: true
+backend: cuda12-llama-cpp
+description: Phi-2 Q4_K_M local GGUF (chat)
+f16: true
+gpu_layers: 32
 known_usecases:
-    - chat
+    - FLAG_CHAT
 name: phi-2-chat
-options:
-    - use_jinja:true
 parameters:
+    max_tokens: 256
     model: phi-2.Q4_K_M.gguf
-    stop:
-        - "\n### Instruction:"
-        - "\n### Response:"
-        - "<|im_end|>"
-        - "<|im_start|>"
+    temperature: 0.2
+    top_p: 0.9
 template:
-    chat: |
+    chat: |-
         {%- for m in messages -%}
         {%- if m.role == "system" -%}
         ### Instruction:
@@ -31,3 +26,4 @@ template:
         {%- endfor -%}
 
         ### Response:
+threads: 12

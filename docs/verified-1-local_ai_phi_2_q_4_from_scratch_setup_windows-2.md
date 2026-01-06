@@ -868,3 +868,31 @@ docker restart local-ai
 
 - Use a smaller quant (Q2/Q3) or a smaller model.
 - Enable GPU offload if you have a compatible GPU (set `gpu_layers` in the model config and run Docker with GPU support).
+
+### Enable GPU offload (NVIDIA, Docker Desktop on Windows)
+
+GPU offload requires an NVIDIA GPU and working GPU support in Docker Desktop.
+
+1) Install NVIDIA drivers (latest).
+2) In Docker Desktop, enable the WSL 2 engine and GPU support.
+3) Recreate the LocalAI container with GPU access:
+
+```bash
+docker rm -f local-ai
+docker run -p 8080:8080 --name local-ai --gpus all \
+  -v "E:/Projects/Robist-Ventures/AI_Projcets/LocalThink.ai/models:/models" \
+  -ti localai/localai:latest
+```
+
+4) Add GPU layers to `models/phi-2-chat.yaml`:
+
+```yaml
+parameters:
+  model: phi-2.Q4_K_M.gguf
+  gpu_layers: 20
+```
+
+Notes:
+- Start with `gpu_layers: 20` and increase if you have more VRAM.
+- If you run out of VRAM, lower `gpu_layers` or close other GPU apps.
+- Restart after changes: `docker restart local-ai`.
